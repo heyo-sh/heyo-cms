@@ -33,10 +33,15 @@ private `website` package is the heyo-docs site and is never published to npm.
    and both again as Dependabot secrets for `dependabot-automerge.yml`. The app
    commits the versions to `main`; `GITHUB_TOKEN` cannot bypass the ruleset,
    and the pushes and merges it makes do not start workflows.
-7. Once the package exists on npm, configure its **Trusted Publisher** for the
-   `heyo-sh/heyo-cms` repository, the `release.yml` workflow and the `npm`
-   environment, then remove `NPM_TOKEN`. The workflow already requests
-   `id-token: write`, so publishing continues over OIDC.
+7. Once the packages exist on npm, configure each package's **Trusted
+   Publisher** for the `heyo-sh/heyo-cms` repository, the `release.yml`
+   workflow and the `npm` environment, then remove `NPM_TOKEN`. The workflow
+   requests `id-token: write` and publishes over OIDC only.
+   Create a configuration only when a release can follow within two days: npm
+   expires a trusted publisher that has not completed a publish by then, while
+   a validated one never expires. Under **Allowed actions**, also allow
+   `npm publish`; with `npm stage publish` alone every release waits for an
+   approval on npmjs.com.
 
 ## Normal release flow
 
