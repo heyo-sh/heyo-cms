@@ -34,7 +34,7 @@
     "access": "public"
   },
   "dependencies": {
-    "typebox": "1.4.7",
+    "typebox": "1.4.9",
     "zod": "4.6.7"
   },
   "peerDependencies": {
