@@ -1,5 +1,11 @@
 # @heyo-sh/create-heyo-cms
 
+## 0.1.2
+
+### Patch Changes
+
+- 791fc47: Update `@clack/prompts` to 1.9.0.
+
 ## 0.1.1
 
 ### Patch Changes
