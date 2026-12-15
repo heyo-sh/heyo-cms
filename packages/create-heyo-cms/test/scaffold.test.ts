@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { nextSteps, parseArguments } from "../src/index";
 import {
   assertSupportedProjectOptions,
-  D1_NEEDS_CLOUDFLARE_MESSAGE,
   scaffoldProject,
 } from "../src/scaffold";
 import { mergePackageJson, replacePlaceholders } from "../src/utils";
@@ -45,10 +44,10 @@ describe("the generator", () => {
   ): Promise<string> => {
     const options: CreateOptions = {
       projectName: "my-cms",
-      template: "next",
-      deployment: "vercel",
-      database: "postgres",
-      storage: "local",
+      template: "react-router",
+      deployment: "cloudflare",
+      database: "d1",
+      storage: "r2",
       packageManager: "bun",
       install: false,
       cwd: directory,
@@ -68,10 +67,10 @@ describe("the generator", () => {
   test("writes a project whose CMS is mounted from one file", async () => {
     const project = await create();
 
-    const mount = join(project, "app/api/heyo-cms/[...path]/route.ts");
+    const mount = join(project, "app/routes/api.heyo-cms.$.ts");
     expect(await exists(mount)).toBe(true);
     const source = await read(mount);
-    expect(source).toContain("@heyo-sh/heyo-cms/next");
+    expect(source).toContain("@heyo-sh/heyo-cms/react-router");
     expect(source).toContain("cmsHandler(cms)");
 
     const client = await read(join(project, "heyo-cms.client.ts"));
@@ -86,18 +85,21 @@ describe("the generator", () => {
     ) as Record<string, Record<string, string>>;
     expect(manifest.name as unknown).toBe("my-cms");
     expect(manifest.dependencies?.["@heyo-sh/heyo-cms"]).toBe("latest");
-    expect(manifest.scripts?.["db:migrate"]).toBe("heyo-cms migrate");
-    expect(manifest.scripts?.deploy).toBe("vercel --prod");
+    // D1 by default: the migration goes to Wrangler's local database.
+    expect(manifest.scripts?.["db:migrate"]).toBe(
+      "wrangler d1 migrations apply DB --local",
+    );
+    expect(manifest.scripts?.deploy).toBe(
+      "react-router build && wrangler deploy",
+    );
   });
 
   test("ships the same branded starter home in every framework", async () => {
     const homePaths = {
-      next: "app/page.tsx",
       astro: "src/pages/index.astro",
       "react-router": "app/routes/home.tsx",
     } as const;
     const layoutPaths = {
-      next: "app/layout.tsx",
       astro: "src/pages/index.astro",
       "react-router": "app/root.tsx",
     } as const;
@@ -162,8 +164,8 @@ describe("the generator", () => {
     const config = await read(join(project, "heyo-cms.config.ts"));
     expect(config).toContain("mongodb");
     expect(config).toContain("s3(");
-    // The deployment decides whether this runtime has a codec.
-    expect(config).toContain("sharpImages");
+    // The deployment decides what resizes an image: the Workers binding.
+    expect(config).toContain("cloudflareImages");
     expect(config).toContain("const database");
     expect(config).toContain("const storage");
     expect(config).toContain("const images");
@@ -183,13 +185,13 @@ describe("the generator", () => {
       await read(join(project, "package.json")),
     ) as Record<string, Record<string, string>>;
     // The framework's dependency survived the overlays that came after it.
-    expect(manifest.dependencies?.next).toBeDefined();
+    expect(manifest.dependencies?.["react-router"]).toBeDefined();
     expect(manifest.dependencies?.mongodb).toBeDefined();
-    expect(manifest.dependencies?.sharp).toBeDefined();
+    expect(manifest.devDependencies?.wrangler).toBeDefined();
   });
 
   test("assembles one .env.example from the layers that need a variable", async () => {
-    const postgres = await create({ storage: "s3" });
+    const postgres = await create({ database: "postgres", storage: "s3" });
     const env = await read(join(postgres, ".env.example"));
     expect(env).toContain("CRON_SECRET=");
     expect(env).toContain("DATABASE_URL=postgres://");
@@ -236,14 +238,7 @@ describe("the generator", () => {
     // platform. If these two halves ever disagree about a spelling, the site
     // goes stale silently, which is why the names are asserted rather than
     // the mechanism.
-    const expected: Record<string, Record<string, string>> = {
-      next: { vercel: "next/cache", cloudflare: "next/cache" },
-      astro: { vercel: "@vercel/functions", cloudflare: "purge_cache" },
-      "react-router": {
-        vercel: "@vercel/functions",
-        cloudflare: "purge_cache",
-      },
-    };
+    const expected: Record<string, string> = { cloudflare: "purge_cache" };
 
     for (const template of templates) {
       for (const deployment of deployments) {
@@ -251,12 +246,11 @@ describe("the generator", () => {
           projectName: `cache-${template}-${deployment}`,
           template,
           deployment,
-          storage: deployment === "cloudflare" ? "r2" : "s3",
         });
 
         const cache = await read(join(project, "heyo-cms.cache.ts"));
         expect(`${template}/${deployment}: ${cache}`).toContain(
-          (expected[template] as Record<string, string>)[deployment] as string,
+          expected[deployment] as string,
         );
         expect(cache).toContain('export const postsTag = "posts"');
 
@@ -292,7 +286,6 @@ describe("the generator", () => {
           projectName: `env-${template}-${deployment}`,
           template,
           deployment,
-          storage: deployment === "cloudflare" ? "r2" : "s3",
         });
         const files = (await readdir(project, { recursive: true })).filter((file) => code.test(file)); // prettier-ignore
         for (const file of files) {
@@ -312,10 +305,10 @@ describe("the generator", () => {
 
   test("hands .env to process.env in astro dev, where the configuration reads it", async () => {
     // Astro gives `.env` to `import.meta.env` only; `heyo-cms.config.ts` reads
-    // `DATABASE_URL` and the storage keys from `process.env`, as the CLI,
-    // Next and React Router provide them.
+    // `DATABASE_URL` and the storage keys from `process.env`, as the CLI and
+    // React Router provide them.
     for (const deployment of deployments) {
-      const project = await create({ projectName: `astro-env-${deployment}`, template: "astro", deployment, storage: deployment === "cloudflare" ? "r2" : "s3" }); // prettier-ignore
+      const project = await create({ projectName: `astro-env-${deployment}`, template: "astro", deployment }); // prettier-ignore
       const config = await read(join(project, "astro.config.ts"));
       expect(config).toContain("process.loadEnvFile");
       expect(config.indexOf('".env"')).toBeLessThan(
@@ -336,14 +329,12 @@ describe("the generator", () => {
     for (const template of templates) {
       for (const deployment of deployments) {
         for (const database of databases) {
-          if (database === "d1" && deployment !== "cloudflare") continue;
           const name = `${template}-${deployment}-${database}`;
           const project = await create({
             projectName: name,
             template,
             deployment,
             database,
-            storage: deployment === "cloudflare" ? "r2" : "s3",
           });
           produced += 1;
 
@@ -375,39 +366,41 @@ describe("the generator", () => {
         }
       }
     }
-    // 3 frameworks × 2 deployments × 3 databases, minus D1 anywhere but
-    // Cloudflare.
-    expect(produced).toBe(15);
+    // 2 frameworks × 3 databases, all on Cloudflare Workers.
+    expect(produced).toBe(6);
   });
 
   test("every storage choice names its adapter in the configuration", async () => {
     for (const storage of storages) {
       const project = await create({ projectName: `s-${storage}`, storage });
       const source = await read(join(project, "heyo-cms.config.ts"));
-      expect(source).toContain(`${storage === "local" ? "local" : storage}(`);
+      expect(source).toContain(`${storage}(`);
     }
   });
 
-  test("refuses D1 outside Cloudflare, and says what D1 is", async () => {
+  test("refuses what it does not generate, before writing anything", async () => {
+    // Checked on values: a JavaScript caller is not held to the types, and a
+    // missing layer directory would otherwise be skipped in silence.
     expect(() =>
       assertSupportedProjectOptions({ deployment: "vercel", database: "d1" }),
-    ).toThrow(D1_NEEDS_CLOUDFLARE_MESSAGE);
+    ).toThrow("Unsupported deployment: vercel");
     await expect(
-      create({ projectName: "nope", deployment: "vercel", database: "d1" }),
-    ).rejects.toThrow(/Cloudflare database/);
+      create({ projectName: "nope", template: "next" as never }),
+    ).rejects.toThrow("Unsupported template: next");
+    await expect(
+      create({ projectName: "nope", storage: "local" as never }),
+    ).rejects.toThrow(/no persistent filesystem/);
+    expect(await exists(join(directory, "nope"))).toBe(false);
   });
 
-  test("rejects local filesystem storage on Workers and supplies usable defaults", async () => {
-    await expect(
-      create({ deployment: "cloudflare", database: "d1", storage: "local" }),
-    ).rejects.toThrow(/Local filesystem/);
-    const { options } = parseArguments([
-      "my-worker",
-      "--deployment",
-      "cloudflare",
-    ]);
-    expect(options.database).toBe("d1");
-    expect(options.storage).toBe("r2");
+  test("defaults to React Router on Workers with D1 and R2", () => {
+    const { options } = parseArguments(["my-worker"]);
+    expect(options).toMatchObject({
+      template: "react-router",
+      deployment: "cloudflare",
+      database: "d1",
+      storage: "r2",
+    });
   });
 
   test("refuses a name that is not a directory, a package and a hostname", async () => {
@@ -464,7 +457,9 @@ describe("the command line", () => {
     expect(parseArguments([]).interactive).toBe(true);
     expect(parseArguments(["my-cms"]).interactive).toBe(false);
     expect(parseArguments(["--help"]).showHelp).toBe(true);
-    expect(() => parseArguments(["--template", "svelte"])).toThrow(/next, astro/); // prettier-ignore
+    expect(() => parseArguments(["--template", "svelte"])).toThrow(/astro, react-router/); // prettier-ignore
+    expect(() => parseArguments(["--template", "next"])).toThrow(/astro, react-router/); // prettier-ignore
+    expect(() => parseArguments(["--deployment", "vercel"])).toThrow(/cloudflare/); // prettier-ignore
     expect(() => parseArguments(["--database", "mysql"])).toThrow(/postgres/);
     expect(() => parseArguments(["--wat"])).toThrow(/Unknown option/);
   });
@@ -472,8 +467,8 @@ describe("the command line", () => {
   test("the next steps are the commands that have to be run, in order", () => {
     const steps = nextSteps({
       projectName: "my-cms",
-      template: "next",
-      deployment: "vercel",
+      template: "react-router",
+      deployment: "cloudflare",
       database: "postgres",
       storage: "s3",
       packageManager: "npm",
@@ -510,12 +505,12 @@ describe("the helpers", () => {
   test("merges a manifest deeply, leaf by leaf", () => {
     expect(
       mergePackageJson(
-        { scripts: { dev: "next dev" }, dependencies: { next: "16" } },
-        { scripts: { deploy: "vercel" }, dependencies: { next: "17" } },
+        { scripts: { dev: "vite dev" }, dependencies: { vite: "6" } },
+        { scripts: { deploy: "wrangler deploy" }, dependencies: { vite: "7" } },
       ),
     ).toEqual({
-      scripts: { dev: "next dev", deploy: "vercel" },
-      dependencies: { next: "17" },
+      scripts: { dev: "vite dev", deploy: "wrangler deploy" },
+      dependencies: { vite: "7" },
     });
   });
 });

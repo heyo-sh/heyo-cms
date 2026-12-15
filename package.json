@@ -4,7 +4,7 @@
   "packageManager": "bun@1.4.3",
   "workspaces": [
     "packages/*",
-    "examples/next",
+    "examples/config",
     "website"
   ],
   "scripts": {
@@ -15,7 +15,7 @@
     "templates": "bun scripts/templates.ts",
     "docs:dev": "bun run --cwd website dev",
     "docs:build": "bun run --cwd website build",
-    "typecheck": "bun run --filter @heyo-sh/heyo-cms build && bun run --filter @heyo-sh/heyo-cms typecheck && bun run --filter @heyo-sh/heyo-cms-admin build && bun run --filter @heyo-sh/heyo-cms-admin typecheck && bun run --filter @heyo-sh/create-heyo-cms typecheck && bun run --filter heyo-cms-next-example typecheck && tsc -p tsconfig.scripts.json",
+    "typecheck": "bun run --filter @heyo-sh/heyo-cms build && bun run --filter @heyo-sh/heyo-cms typecheck && bun run --filter @heyo-sh/heyo-cms-admin build && bun run --filter @heyo-sh/heyo-cms-admin typecheck && bun run --filter @heyo-sh/create-heyo-cms typecheck && bun run --filter heyo-cms-config-example typecheck && tsc -p tsconfig.scripts.json",
     "format": "prettier --write .",
     "lint": "prettier --check .",
     "format-staged": "lint-staged",

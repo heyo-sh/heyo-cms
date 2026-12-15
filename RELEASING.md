@@ -67,13 +67,13 @@ has moved on.
 
 1. `bun run quality` — lint, knip, typecheck, tests, build.
 2. `bun run docs:build` and `bun run templates --check`.
-3. Move existing generated `examples/{next,astro,react-router}-{vercel,cloudflare}`
-   aside before validation, so the harness regenerates the current templates.
+3. Move existing generated `examples/{astro,react-router}-cloudflare` aside
+   before validation, so the harness regenerates the current templates.
    `bun run example smoke` tests each against a real database and dev server;
-   `bun run example build` checks production bundles (including OpenNext).
+   `bun run example build` checks production bundles.
    Generated examples install local release tarballs independently; their
    dependency locks do not enter the root workspace lockfile.
-4. In the three generated Cloudflare projects, `bunx wrangler deploy --dry-run`
+4. In the two generated Cloudflare projects, `bunx wrangler deploy --dry-run`
    checks Worker packaging without publishing. Live deployments, remote D1,
    MongoDB and credentialed S3/R2 still require account-specific verification.
 5. `npm pack --dry-run --json` in **each** publishable package. Verify `dist`,

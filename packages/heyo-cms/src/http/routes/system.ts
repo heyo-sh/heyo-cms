@@ -237,7 +237,7 @@ export function activityRoutes(cms: CmsInstance): RouteRecord[] {
  *
  * The package deliberately starts no timer (`cms.jobs` is not a daemon,
  * because it has to run on Workers and on Lambda), so something has to call
- * this: a Vercel cron with an API key, `wrangler`'s scheduled handler calling
+ * this: a platform cron with an API key, `wrangler`'s scheduled handler calling
  * `cms.jobs.run()` directly, or a developer with curl.
  */
 export function jobRoutes(cms: CmsInstance): RouteRecord[] {

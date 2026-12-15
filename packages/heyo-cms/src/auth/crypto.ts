@@ -2,8 +2,7 @@
  * Every cryptographic primitive the auth layer needs, on Web Crypto alone.
  *
  * No `node:crypto`, no native dependency, no `bcrypt` build step: the same
- * code has to run on Node, Bun, Cloudflare Workers and Vercel's edge runtime,
- * and an auth package that only works on one of them would quietly undo the
+ * code has to run on Node, Bun and Cloudflare Workers, and an auth package that only works on one of them would quietly undo the
  * "zero framework coupling" promise at the deployment layer.
  */
 

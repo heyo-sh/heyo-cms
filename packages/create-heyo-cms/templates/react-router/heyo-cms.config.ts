@@ -15,9 +15,9 @@ import { postTags, revalidatePosts } from "./heyo-cms.cache.ts";
  *
  * The file is in two halves. First the deployment — the database, the bucket
  * and whether this runtime can resize an image — which is the part that
- * differs between a laptop, Vercel and a Worker. Then the CMS itself, which
- * does not differ at all: the same collections run against Postgres on Vercel
- * and against D1 on Cloudflare without a line changing.
+ * differs between a laptop and a Worker. Then the CMS itself, which does not
+ * differ at all: the same collections run against Postgres, MongoDB or D1
+ * without a line changing.
  */
 
 // ---------------------------------------------------------------------------

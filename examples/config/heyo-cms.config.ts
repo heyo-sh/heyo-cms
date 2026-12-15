@@ -29,17 +29,17 @@ import { reviews } from "./plugin";
  * every call below exists today.
  *
  * `api-route.ts` next to it is the other half: the one file that mounts all of
- * it over HTTP. `bun run example up next` serves exactly this configuration,
+ * it over HTTP. `bun run example up config` serves exactly this configuration,
  * seeded, on http://localhost:4320.
  */
 
 /**
  * Local defaults, so the example is runnable before any secret exists.
- * `bun run example smoke next` migrates a real Postgres with exactly this.
+ * `bun run example smoke config` migrates a real Postgres with exactly this.
  */
 const env = {
   DATABASE_URL:
-    process.env.DATABASE_URL ?? "postgres://localhost:5432/heyo_cms_next",
+    process.env.DATABASE_URL ?? "postgres://localhost:5432/heyo_cms_config",
   OIDC_ISSUER: process.env.OIDC_ISSUER ?? "https://accounts.google.com",
   BUCKET: process.env.BUCKET ?? "heyo-cms-example",
   REGION: process.env.REGION ?? "eu-central-1",

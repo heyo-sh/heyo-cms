@@ -3,7 +3,6 @@ dist/
 build/
 coverage/
 **/.astro/
-**/.next/
 **/.react-router/
 **/migrations/*.sql
 # Generated migration bytes are checksummed and compared by templates --check.

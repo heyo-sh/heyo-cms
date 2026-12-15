@@ -29,9 +29,9 @@ describe("the shipped initial migration", () => {
         const { projectPath } = await scaffoldProject({
           projectName: `m-${database}`,
           template: "astro",
-          deployment: database === "d1" ? "cloudflare" : "vercel",
+          deployment: "cloudflare",
           database,
-          storage: database === "d1" ? "r2" : "local",
+          storage: "r2",
           packageManager: "bun",
           install: false,
           cwd: directory,

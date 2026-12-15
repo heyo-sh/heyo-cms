@@ -8,7 +8,6 @@ import { list, number, media, select, text, url } from "../src/fields";
 import { emptySnapshot } from "../src/schema/snapshot";
 import { memory } from "../src/storage/local";
 import { cmsHandler as astroHandler } from "../src/adapters/astro";
-import { cmsHandler as nextHandler } from "../src/adapters/next";
 import { cmsHandler as nuxtHandler } from "../src/adapters/nuxt";
 import { cmsHandler as reactRouterHandler } from "../src/adapters/react-router";
 import { cmsHandler as svelteHandler } from "../src/adapters/sveltekit";
@@ -272,18 +271,6 @@ describe("framework adapters", () => {
   test("every adapter reaches the same router", async () => {
     const cms = await build();
     const url = "http://cms.test/api/heyo-cms/locales";
-
-    const next = nextHandler(cms);
-    expect((await next.GET(new Request(url))).status).toBe(200);
-    expect(Object.keys(next)).toEqual([
-      "GET",
-      "POST",
-      "PATCH",
-      "PUT",
-      "DELETE",
-      "HEAD",
-      "OPTIONS",
-    ]);
 
     const astro = astroHandler(cms);
     expect((await astro.GET({ request: new Request(url) })).status).toBe(200);

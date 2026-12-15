@@ -7,31 +7,30 @@ bun create @heyo-sh/heyo-cms
 
 Use Node 24+ for generated TypeScript CLI configs, or Bun.
 
-Six questions — name, framework, deployment, database, media storage, package
-manager — and a project that runs:
+Five questions — name, framework, database, media storage, package manager —
+and a project that runs on Cloudflare Workers:
 
 ```bash
 cd my-cms
-cp .env.example .env
 bun run db:migrate
 bunx heyo-cms create-admin --email you@example.com
 bun run seed
 bun run dev
 ```
 
-| Choice     | Options                         |
-| ---------- | ------------------------------- |
-| Framework  | `next`, `astro`, `react-router` |
-| Deployment | `vercel`, `cloudflare`          |
-| Database   | `postgres`, `mongodb`, `d1`     |
-| Media      | `local`, `s3`, `r2`             |
+| Choice     | Options                     |
+| ---------- | --------------------------- |
+| Framework  | `react-router`, `astro`     |
+| Deployment | `cloudflare`                |
+| Database   | `d1`, `postgres`, `mongodb` |
+| Media      | `r2`, `s3`                  |
 
 Non-interactively:
 
 ```bash
 bun create @heyo-sh/heyo-cms my-cms \
-  --template react-router --deployment vercel \
-  --database postgres --storage s3 --no-install
+  --template react-router --deployment cloudflare \
+  --database d1 --storage r2 --no-install
 ```
 
 ## What it writes
@@ -42,8 +41,8 @@ A project is four layers, and each one is a directory in this package:
   through `cms.api`, a typed same-origin `cmsClient`, and **one file that mounts
   the whole CMS**. Adding a collection or installing a plugin never touches it
   (section 10 of the plan).
-- **`deployments/<platform>/<framework>`** — `vercel.json` or `wrangler.json`,
-  the platform's cron, and whether this runtime can resize an image.
+- **`deployments/<platform>/<framework>`** — `wrangler.json`, the platform's
+  cron, and how this runtime resizes an image.
 - **`databases/<database>`** — how the database is reached, and the initial
   migration.
 - **`storages/<storage>`** — where uploaded files go.
@@ -60,15 +59,14 @@ catch-all. Platform overlays only adapt bindings, bundling and deployment.
 
 ## Compatibility and verification
 
-D1 on Vercel and local filesystem storage on Workers are rejected. Local
-storage on Vercel is development-only; choose S3/R2 for deployment.
-Cloudflare defaults to D1/R2. Its templates require `ai.complete` for AI and
-an image CDN instead of the optional Node provider runtime/native codec.
+Projects deploy to Cloudflare Workers, which have no persistent filesystem, so
+media goes to R2 or S3. The defaults are D1 and R2. The templates require
+`ai.complete` for AI and an image CDN instead of the optional Node provider
+runtime/native codec.
 
-`bun run example smoke` checks six framework/platform variants: Postgres/local
-on Vercel development servers, D1/R2 on Workers development servers.
-`bun run example build` checks production bundles. This is not verification
-of live deployments or every database/storage permutation.
+`bun run example smoke` checks both frameworks with D1/R2 on Workers
+development servers. `bun run example build` checks production bundles. This
+is not verification of live deployments or every database/storage permutation.
 
 ## Telemetry
 

@@ -41,9 +41,9 @@ const storage: StorageConfig = async () => {
  * one file.
  *
  * In a deployed Worker `cloudflare:workers` resolves and carries the
- * bindings. In `next dev` or `astro dev` it does not — those run in Node with
- * a proxy to the real bindings — so the mount hands the request's `env` over
- * through a global instead. Two sources, one answer, and nothing above this
+ * bindings. In `react-router dev` or `astro dev` it does not — those run in
+ * Node with a proxy to the real bindings — so the mount hands the request's
+ * `env` over through a global instead. Two sources, one answer, and nothing above this
  * function has to know which it was.
  */
 async function bucketBinding(): Promise<R2Binding | undefined> {

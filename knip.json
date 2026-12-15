@@ -28,7 +28,6 @@
         "src/client.ts",
         "src/content.ts",
         "src/telemetry.ts",
-        "src/adapters/next.ts",
         "src/adapters/astro.ts",
         "src/adapters/react-router.ts",
         "src/adapters/sveltekit.ts",

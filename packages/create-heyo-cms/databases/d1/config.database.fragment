@@ -49,9 +49,9 @@ async function openLocalD1(): Promise<SqliteDatabase> {
  * than an error.
  */
 async function workerBinding(): Promise<D1Database | undefined> {
-  // `next dev` and `astro dev` run in Node with a proxy to the real local
-  // bindings, so `cloudflare:workers` does not resolve there; the mount hands
-  // the request's `env` over through this global instead.
+  // `react-router dev` and `astro dev` run in Node with a proxy to the real
+  // local bindings, so `cloudflare:workers` does not resolve there; the mount
+  // hands the request's `env` over through this global instead.
   const injected =
     (globalThis as { __heyoCloudflareEnv?: Record<string, unknown> }) // prettier-ignore
     .__heyoCloudflareEnv;

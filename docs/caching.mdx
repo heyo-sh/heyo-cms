@@ -33,25 +33,14 @@ the list it does not belong to yet.
 
 ## The view declares, the write purges
 
-On Next.js the framework has a cache, so a view uses it:
-
-```ts
-const readPublishedPosts = unstable_cache(
-  async () => (await cms.api.posts.find({ limit: 10 })).docs,
-  ["posts", "published"],
-  { tags: [postsTag], revalidate: 3600 },
-);
-```
-
-On Astro and React Router there is no framework cache, so the view says what
-the CDN may hold and for how long:
+Astro and React Router have no framework cache, so the view says what the
+edge may hold and for how long:
 
 ```ts
 await cachePage(Astro.response.headers, [postTag(handle)]);
 ```
 
-Either way the other half is the same three hooks, at the bottom of
-`heyo-cms.config.ts`:
+The other half is three hooks, at the bottom of `heyo-cms.config.ts`:
 
 ```ts
 databaseHooks: {
@@ -78,14 +67,13 @@ Both sides of an update are purged. Renaming a post from `/posts/old` to
 
 `heyo-cms.cache.ts` is the file the deployment layer replaces, and the only
 one. Neither the views nor the configuration change by a character between
-these four.
+these.
 
-| Template       | Vercel                                             | Cloudflare                                                                                                         |
-| -------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Next.js        | `revalidateTag` — the framework's data cache       | the same call; `open-next.config.ts` gives that cache a KV namespace to live in and a Durable Object to track tags |
-| Astro          | `addCacheTag` / `invalidateByTag` on the CDN       | `Cache-Tag` headers, the Workers Cache API, and a purge by tag                                                     |
-| React Router   | the same two calls                                 | the same three                                                                                                     |
-| Neither (Node) | headers only: correct, and nothing is holding them | —                                                                                                                  |
+| Deployment                 | What holds the copy, and what a purge does                     |
+| -------------------------- | -------------------------------------------------------------- |
+| Astro on Cloudflare        | `Cache-Tag` headers, the Workers Cache API, and a purge by tag |
+| React Router on Cloudflare | the same three                                                 |
+| Node, without a deployment | headers only: correct, and nothing is holding them             |
 
 ## Why an `after` hook rather than an event
 

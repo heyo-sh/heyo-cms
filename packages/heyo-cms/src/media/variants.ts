@@ -150,8 +150,8 @@ export function variantKey(
  * Appended to the original's URL when no processor is configured: that is the
  * `cdn-worker` arrangement from section 6, where the CMS owns one original and
  * the edge owns the resizing. The parameters are the ones every image CDN
- * understands, so the same URL works behind Cloudflare, Vercel or a Worker of
- * your own.
+ * understands, so the same URL works behind Cloudflare or a Worker of your
+ * own.
  */
 export function variantQuery(
   images: ImagesConfig | undefined,
