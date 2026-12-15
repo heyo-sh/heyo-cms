@@ -41,7 +41,7 @@
     "@happy-dom/global-registrator": "21.0.4",
     "@heyo-sh/heyo-cms": "workspace:*",
     "@heyo-sh/heyo-ui": "0.6.0",
-    "@tabler/icons-react": "3.52.0",
+    "@tabler/icons-react": "3.57.0",
     "@tiptap/core": "3.35.2",
     "@tiptap/extension-emoji": "3.35.2",
     "@tiptap/extension-image": "3.35.2",
