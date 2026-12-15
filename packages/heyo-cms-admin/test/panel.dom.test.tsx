@@ -1005,13 +1005,13 @@ async function chooseFilterDate(label: string, date: Date): Promise<void> {
     await click(button);
   }
 
+  // The calendar has a roving tab stop, so every day but one has
+  // tabIndex -1; days of the neighbouring months are marked data-outside.
   const day = [
-    ...(globalThis.document.querySelectorAll('[data-slot="calendar"] button') ??
-      []),
-  ].find(
-    (element) =>
-      element.textContent === String(date.getDate()) && element.tabIndex !== -1,
-  );
+    ...(globalThis.document.querySelectorAll(
+      '[data-slot="calendar"] button[data-day]:not([data-outside])',
+    ) ?? []),
+  ].find((element) => element.textContent === String(date.getDate()));
   if (!day) throw new Error(`No calendar day for ${date.toISOString()}.`);
   await click(day as HTMLElement);
 }
