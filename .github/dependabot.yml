@@ -7,6 +7,14 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     groups:
+      # react and react-dom must be the same version, or createRoot throws.
+      # Listed before development-dependencies: the first matching group wins.
+      react:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
       development-dependencies:
         dependency-type: development
 
