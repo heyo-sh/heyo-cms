@@ -1,5 +1,12 @@
 # @heyo-sh/heyo-cms-admin
 
+## 0.3.4
+
+### Patch Changes
+
+- Updated dependencies [407461a]
+  - @heyo-sh/heyo-cms@0.4.0
+
 ## 0.3.3
 
 ### Patch Changes
