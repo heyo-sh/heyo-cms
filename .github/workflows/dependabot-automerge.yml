@@ -15,7 +15,11 @@ permissions:
 jobs:
   auto-merge:
     name: Enable auto-merge
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    # Only Dependabot's own pushes: a push by a person to a Dependabot branch
+    # runs without the Dependabot secrets, and auto-merge is already on.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Read the update metadata
