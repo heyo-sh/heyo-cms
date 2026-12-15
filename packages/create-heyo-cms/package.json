@@ -1,13 +1,12 @@
 {
   "name": "@heyo-sh/create-heyo-cms",
   "version": "0.1.2",
-  "description": "Create a Heyo CMS project: three frameworks, two deployments, three databases.",
+  "description": "Create a Heyo CMS project: two frameworks on Cloudflare Workers, three databases.",
   "keywords": [
     "cms",
     "headless-cms",
     "create",
     "scaffold",
-    "next",
     "astro",
     "react-router"
   ],

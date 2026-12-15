@@ -40,7 +40,7 @@ const repositoryRoot = join(import.meta.dirname, "..");
 const generatorRoot = join(repositoryRoot, "packages", "create-heyo-cms");
 
 /** The framework is irrelevant to the schema; one of them stands for all. */
-const template = "next" as const;
+const template = "react-router" as const;
 
 export interface TemplateMigration {
   database: Database;
@@ -67,11 +67,9 @@ export async function buildTemplateMigrations(): Promise<TemplateMigration[]> {
       const { projectPath } = await scaffoldProject({
         projectName: `template-${database}`,
         template,
-        // D1 only exists on Cloudflare; the others are the same schema either
-        // way, so the deployment is chosen to be the legal one.
-        deployment: database === "d1" ? "cloudflare" : "vercel",
+        deployment: "cloudflare",
         database: database as Database,
-        storage: database === "d1" ? "r2" : "local",
+        storage: "r2",
         packageManager: "bun",
         install: false,
         cwd: workspace,

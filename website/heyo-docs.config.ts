@@ -3,8 +3,7 @@ import { heyoDocs } from "@heyo-sh/heyo-docs/config";
 export default heyoDocs({
   siteUrl: "https://cms.heyo.sh",
   title: "Heyo CMS",
-  description:
-    "A TypeScript-first headless CMS for Next.js, Astro and React Router.",
+  description: "A TypeScript-first headless CMS for Astro and React Router.",
   content: "../docs",
   theme: "moss",
   branding: { name: "Heyo CMS" },
@@ -15,12 +14,7 @@ export default heyoDocs({
       sections: [
         {
           section: "Start here",
-          pages: [
-            "index",
-            "quickstart/next",
-            "quickstart/astro",
-            "quickstart/react-router",
-          ],
+          pages: ["index", "quickstart/astro", "quickstart/react-router"],
         },
         {
           section: "Reference",

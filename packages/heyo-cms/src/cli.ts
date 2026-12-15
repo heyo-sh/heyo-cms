@@ -535,7 +535,7 @@ function isCmsInstance(value: unknown): value is CmsInstance {
 /**
  * Reads `.env`, for the half of the project a framework does not load it for.
  *
- * `next dev` and `vite` load it; a CLI run in the same directory does not,
+ * `vite` loads it; a CLI run in the same directory does not,
  * and "the migration cannot find DATABASE_URL but the site can" is a
  * confusing enough half hour that the twenty lines are worth it.
  *

@@ -3,15 +3,15 @@
  * Local harness for the deployment examples.
  *
  * The examples are the projects people copy, but none of them renders a row
- * without a database first: the Vercel variants want a Postgres connection
- * string plus migrations, the Cloudflare variants want local D1 state.
- * Checking one by hand is a different setup every time, so nobody checks them
- * and they drift. This script makes one command boot an example with its
- * database ready, and one command walk all of them asserting the same
- * contract.
+ * without a database first: the configuration example wants a Postgres
+ * connection string plus migrations, the Cloudflare variants want local D1
+ * state. Checking one by hand is a different setup every time, so nobody
+ * checks them and they drift. This script makes one command boot an example
+ * with its database ready, and one command walk all of them asserting the
+ * same contract.
  *
  *   bun run example list
- *   bun run example up next
+ *   bun run example up config
  *   bun run example smoke
  *   bun run example reset
  *   bun run example stop
@@ -62,7 +62,7 @@ interface Example {
    * handler served directly; `app` examples add a framework and its dev
    * server.
    *
-   * The six deployment variants are `app`, and none of them is checked in:
+   * The deployment variants are `app`, and none of them is checked in:
    * each one is written by `create-heyo-cms` on first use (stage 10). That is
    * the point — a committed copy of a template is a copy that drifts from it,
    * and what smoke then proves is the copy rather than what `bun create`
@@ -84,12 +84,8 @@ interface Example {
 }
 
 const examples: readonly Example[] = [
-  { name: "next", kind: "config", database: "postgres", port: 4320 }, // prettier-ignore
-  { name: "next-vercel", kind: "app", bin: "next", database: "postgres", port: 4321, generate: { template: "next", deployment: "vercel", database: "postgres", storage: "local" } }, // prettier-ignore
-  { name: "next-cloudflare", kind: "app", bin: "next", database: "d1", port: 4322, generate: { template: "next", deployment: "cloudflare", database: "d1", storage: "r2" } }, // prettier-ignore
-  { name: "astro-vercel", kind: "app", bin: "astro", database: "postgres", port: 4323, generate: { template: "astro", deployment: "vercel", database: "postgres", storage: "local" } }, // prettier-ignore
+  { name: "config", kind: "config", database: "postgres", port: 4320 }, // prettier-ignore
   { name: "astro-cloudflare", kind: "app", bin: "astro", database: "d1", port: 4324, generate: { template: "astro", deployment: "cloudflare", database: "d1", storage: "r2" } }, // prettier-ignore
-  { name: "react-router-vercel", kind: "app", bin: "react-router", database: "postgres", port: 4325, generate: { template: "react-router", deployment: "vercel", database: "postgres", storage: "local" } }, // prettier-ignore
   { name: "react-router-cloudflare", kind: "app", bin: "react-router", database: "d1", port: 4326, generate: { template: "react-router", deployment: "cloudflare", database: "d1", storage: "r2" } }, // prettier-ignore
 ];
 
@@ -331,19 +327,15 @@ async function buildExamples(selected: Example[]): Promise<number> {
     const startedAt = Date.now();
     try {
       await ensureScaffolded(example);
-      const result = await execute(
-        "bun",
-        ["run", example.name === "next-cloudflare" ? "build:worker" : "build"],
-        {
-          cwd: join(examplesRoot, example.name),
-          // A build must not need a database. Naming one that does not exist is
-          // how that claim gets checked rather than assumed.
-          env: {
-            DATABASE_URL: "postgres://build:build@127.0.0.1:1/unreachable",
-            MONGODB_URL: "mongodb://127.0.0.1:1/unreachable",
-          },
+      const result = await execute("bun", ["run", "build"], {
+        cwd: join(examplesRoot, example.name),
+        // A build must not need a database. Naming one that does not exist is
+        // how that claim gets checked rather than assumed.
+        env: {
+          DATABASE_URL: "postgres://build:build@127.0.0.1:1/unreachable",
+          MONGODB_URL: "mongodb://127.0.0.1:1/unreachable",
         },
-      );
+      });
       if (result.code !== 0) {
         failures += 1;
         console.log(`  ✗ build failed\n${result.output.split("\n").slice(0, 60).join("\n")}`); // prettier-ignore
@@ -1104,7 +1096,7 @@ async function checkWebhookRoundTrip(cms: CmsInstance): Promise<string> {
  *
  * Stage 9 is finished when a plugin can add a collection, a field, an editor
  * node, a route and a migration without a change in the core. The example
- * installs one (`examples/next/plugin.ts`), so the smoke run is where that
+ * installs one (`examples/config/plugin.ts`), so the smoke run is where that
  * claim is checked against a real database rather than against a fixture.
  */
 async function checkExtensibility(cms: CmsInstance): Promise<string> {
@@ -1552,9 +1544,9 @@ async function assertCronRoute(site: string): Promise<string[]> {
  * a real server, a real write over HTTP and a second read.
  *
  * "By the second read" rather than "immediately" because that is what the
- * contract says. Next.js serves the stale copy to the request that triggers
- * the revalidation, which is the behaviour the templates ask for: nobody
- * waits for a database round trip because somebody else pressed save.
+ * contract says. A cache may serve the stale copy to the request that triggers
+ * the revalidation, which is the behaviour the templates ask for: nobody waits
+ * for a database round trip because somebody else pressed save.
  */
 async function assertCachedViews(
   site: string,
@@ -1636,7 +1628,7 @@ async function assertCachedViews(
 /**
  * Writes the example with the generator, the first time it is needed.
  *
- * None of the six framework examples is checked in. They are what
+ * None of the framework examples is checked in. They are what
  * `bun create @heyo-sh/heyo-cms` produces, with local release tarballs instead
  * of registry versions. They are deliberately not workspaces: installing an
  * ignored example must not change the repository's frozen lockfile. Packaging
@@ -1805,7 +1797,7 @@ async function prepareDatabase(
 
 /**
  * Applies the bundled migrations to the Miniflare state directory every
- * Cloudflare dev proxy reads, so `next|astro|react-router dev` sees the same
+ * Cloudflare dev proxy reads, so `astro|react-router dev` sees the same
  * D1 the deployed Worker would, without `wrangler dev`.
  */
 async function applyD1Migrations(example: Example): Promise<void> {
@@ -2091,7 +2083,7 @@ async function devEnvFile(
 /**
  * Waits for the first successful response and records the address that
  * produced it: Astro binds `localhost`, which on macOS is `::1` only, while
- * Next and Vite bind every interface.
+ * Vite binds every interface.
  */
 async function waitForServer(
   example: Example,

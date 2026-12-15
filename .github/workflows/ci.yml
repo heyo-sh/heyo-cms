@@ -46,15 +46,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        example:
-          [
-            next-vercel,
-            next-cloudflare,
-            astro-vercel,
-            astro-cloudflare,
-            react-router-vercel,
-            react-router-cloudflare,
-          ]
+        # `config` is the framework-free configuration example against a real
+        # Postgres; the other two are generated Cloudflare projects on D1/R2.
+        example: [config, astro-cloudflare, react-router-cloudflare]
     services:
       postgres:
         image: postgres:17
@@ -68,7 +62,6 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/heyo_cms
       HEYO_TELEMETRY_DISABLED: "1"
-      NEXT_TELEMETRY_DISABLED: "1"
       ASTRO_TELEMETRY_DISABLED: "1"
       WRANGLER_SEND_METRICS: "false"
     steps:

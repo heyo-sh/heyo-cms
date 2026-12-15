@@ -10,7 +10,13 @@ import {
   packageManagerRunCommand,
 } from "./package-manager";
 import { assertProjectName } from "./project-name";
-import type { CreateOptions, Database, Deployment, Storage } from "./types";
+import {
+  databases,
+  deployments,
+  storages,
+  templates,
+  type CreateOptions,
+} from "./types";
 import {
   copyTemplate,
   mergePackageJson,
@@ -52,38 +58,44 @@ const configSlots = {
 const importsFragment = "config.imports.fragment";
 
 /**
- * Files that belong to one platform.
+ * Options the generator refuses, with the reason.
  *
- * The D1 and R2 layers carry a binding each, and a binding is a sentence in
- * `wrangler.json`. On Vercel that file would be a puzzle — so it is dropped,
- * along with the layer's claim on it, rather than written and explained.
- */
-const cloudflareOnly = new Set(["wrangler.json"]);
-
-export const D1_NEEDS_CLOUDFLARE_MESSAGE =
-  "D1 is a Cloudflare database and only exists on Cloudflare. Choose Postgres or MongoDB for Vercel, or deploy to Cloudflare.";
-
-/**
- * Combinations the generator refuses, with the reason.
- *
- * D1 requires Workers; local filesystem storage cannot persist in Workers.
- * The six smoke-tested variants use Postgres/local on Vercel in development
- * and D1/R2 on Cloudflare. Other generated database/storage choices require
- * their own credentials and deployment validation.
+ * Checked on values rather than trusted from the types: a JavaScript caller
+ * can pass anything, and a layer directory that does not exist would otherwise
+ * be skipped, leaving a project without its framework or platform. Projects
+ * deploy to Cloudflare Workers, which have no persistent filesystem, so media
+ * goes to R2 or S3. The smoke-tested variants use D1 and R2; Postgres, MongoDB
+ * and S3 require their own credentials and deployment validation.
  */
 export function assertSupportedProjectOptions(options: {
-  deployment: Deployment;
-  database: Database;
-  storage?: Storage;
+  template?: string;
+  deployment: string;
+  database: string;
+  storage?: string;
 }): void {
-  if (options.deployment === "cloudflare" && options.storage === "local") {
-    throw new Error(
-      "Local filesystem storage is unavailable on Cloudflare Workers. Choose R2 or S3.",
-    );
-  }
-  if (options.database === "d1" && options.deployment !== "cloudflare") {
-    throw new Error(D1_NEEDS_CLOUDFLARE_MESSAGE);
-  }
+  const check = (
+    label: string,
+    value: string | undefined,
+    allowed: readonly string[],
+    hint: string,
+  ): void => {
+    if (value === undefined || allowed.includes(value)) return;
+    throw new Error(`Unsupported ${label}: ${value}. ${hint}`);
+  };
+  check("template", options.template, templates, `Use ${templates.join(" or ")}.`); // prettier-ignore
+  check(
+    "deployment",
+    options.deployment,
+    deployments,
+    "Heyo CMS deploys to Cloudflare Workers.",
+  );
+  check("database", options.database, databases, `Use ${databases.join(", ")}.`); // prettier-ignore
+  check(
+    "storage",
+    options.storage,
+    storages,
+    "Cloudflare Workers have no persistent filesystem; use R2 or S3.",
+  );
 }
 
 /**
@@ -147,13 +159,10 @@ export async function scaffoldProject(
   const configImports: string[] = [];
   const configBlocks = new Map<string, string>();
 
-  const skip = (name: string): boolean =>
-    options.deployment !== "cloudflare" && cloudflareOnly.has(name);
-
   for (const layer of layers) {
     if (!existsSync(layer)) continue;
     for (const name of mergedFiles) {
-      if (skip(name) || !existsSync(join(layer, name))) continue;
+      if (!existsSync(join(layer, name))) continue;
       const overlay = await readJson<Record<string, unknown>>(
         join(layer, name),
       );
@@ -173,7 +182,7 @@ export async function scaffoldProject(
       configBlocks.set(slot, (await readFile(path, "utf8")).trim());
     }
 
-    await copyLayer(layer, projectPath, placeholders, skip);
+    await copyLayer(layer, projectPath, placeholders);
   }
 
   await assembleConfig(projectPath, configImports, configBlocks, placeholders);
@@ -310,7 +319,6 @@ async function copyLayer(
   source: string,
   destination: string,
   placeholders: Record<string, string>,
-  skip: (name: string) => boolean,
 ): Promise<void> {
   const entries = await readdir(source, { withFileTypes: true });
   await Promise.all(
@@ -318,8 +326,7 @@ async function copyLayer(
       .filter(
         (entry) =>
           !mergedFiles.includes(entry.name) &&
-          !entry.name.endsWith(".fragment") &&
-          !skip(entry.name),
+          !entry.name.endsWith(".fragment"),
       )
       .map((entry) =>
         copyTemplate(

@@ -1,2 +1,0 @@
-import { local } from "@heyo-sh/heyo-cms/uploads";
-import type { StorageConfig } from "@heyo-sh/heyo-cms/types";

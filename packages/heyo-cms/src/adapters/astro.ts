@@ -13,9 +13,8 @@ import { boundWaitUntil, handle as respond, type HandlerLike, type WaitUntil } f
  * ```
  *
  * Astro hands an endpoint context rather than a `Request`, so the adapter
- * reaches for `context.request` — the one difference from the Next.js version,
- * and the reason the import path names the framework instead of a flag doing
- * it.
+ * reaches for `context.request` — the reason the import path names the
+ * framework instead of a flag doing it.
  */
 export type { HandlerLike } from "./deliver";
 
@@ -30,7 +29,7 @@ export interface AstroContextLike {
 }
 
 export interface AstroHandlerOptions {
-  /** For a platform whose `waitUntil` is not in `locals` (Vercel's, say). */
+  /** For a platform whose `waitUntil` is not in `locals`. */
   waitUntil?: WaitUntil;
 }
 

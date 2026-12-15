@@ -11,7 +11,7 @@ import {
 } from "./package-manager";
 import { projectNameError } from "./project-name";
 import { reportCreation, telemetryEnabled } from "./telemetry";
-import { D1_NEEDS_CLOUDFLARE_MESSAGE, scaffoldProject } from "./scaffold";
+import { scaffoldProject } from "./scaffold";
 import {
   databases,
   deployments,
@@ -20,7 +20,6 @@ import {
   templates,
   type CreateOptions,
   type Database,
-  type Deployment,
   type PackageManager,
   type Storage,
   type Template,
@@ -36,31 +35,25 @@ export { mergePackageJson, replacePlaceholders } from "./utils";
 export type * from "./types";
 
 const USAGE = `Usage: create-heyo-cms [project-name]
-  --template <next|astro|react-router>
-  --deployment <vercel|cloudflare>
+  --template <astro|react-router>
+  --deployment <cloudflare>
   --database <postgres|mongodb|d1>
-  --storage <local|s3|r2>
+  --storage <s3|r2>
   --package-manager <bun|pnpm|npm|yarn>
   --no-install`;
 
 const TEMPLATE_OPTIONS = [
-  { value: "next", label: "Next.js" },
-  { value: "astro", label: "Astro" },
   { value: "react-router", label: "React Router" },
-];
-const DEPLOYMENT_OPTIONS = [
-  { value: "vercel", label: "Vercel" },
-  { value: "cloudflare", label: "Cloudflare Workers" },
+  { value: "astro", label: "Astro" },
 ];
 const DATABASE_OPTIONS = [
+  { value: "d1", label: "D1", hint: "Cloudflare's own" },
   { value: "postgres", label: "Postgres", hint: "Neon, Supabase, RDS, your own" }, // prettier-ignore
   { value: "mongodb", label: "MongoDB", hint: "Atlas or your own" },
-  { value: "d1", label: "D1", hint: "Cloudflare only" },
 ];
 const STORAGE_OPTIONS = [
-  { value: "local", label: "Local filesystem", hint: "development only" },
-  { value: "s3", label: "S3", hint: "or anything that speaks it" },
   { value: "r2", label: "Cloudflare R2" },
+  { value: "s3", label: "S3", hint: "or anything that speaks it" },
 ];
 const PACKAGE_MANAGER_OPTIONS = [
   { value: "bun", label: "bun" },
@@ -151,10 +144,10 @@ export function parseArguments(argv: string[]): {
   const detected = detectPackageManager();
   const options: CreateOptions = {
     projectName: "",
-    template: "next",
-    deployment: "vercel",
-    database: "postgres",
-    storage: "local",
+    template: "react-router",
+    deployment: "cloudflare",
+    database: "d1",
+    storage: "r2",
     packageManager: detected.name,
     install: true,
   };
@@ -193,10 +186,6 @@ export function parseArguments(argv: string[]): {
     }
   }
 
-  if (options.deployment === "cloudflare") {
-    if (!argv.includes("--database")) options.database = "d1";
-    if (!argv.includes("--storage")) options.storage = "r2";
-  }
   return { options, interactive: !explicit && !options.projectName, showHelp };
 }
 
@@ -211,16 +200,11 @@ async function askQuestions(defaults: CreateOptions): Promise<CreateOptions> {
       validate: projectNameError,
     }),
   );
-  const template = await select<Template>("Framework", TEMPLATE_OPTIONS, "next"); // prettier-ignore
-  const deployment = await select<Deployment>("Deployment", DEPLOYMENT_OPTIONS, "vercel"); // prettier-ignore
-  const database = await selectDatabase(deployment);
-  const storage = await select<Storage>(
-    "Media storage",
-    deployment === "cloudflare"
-      ? STORAGE_OPTIONS.filter((option) => option.value !== "local")
-      : STORAGE_OPTIONS,
-    deployment === "cloudflare" ? "r2" : "s3",
-  );
+  const template = await select<Template>("Framework", TEMPLATE_OPTIONS, defaults.template); // prettier-ignore
+  // Cloudflare Workers are the one deployment target, so it is not a question.
+  const deployment = defaults.deployment;
+  const database = await select<Database>("Database", DATABASE_OPTIONS, defaults.database); // prettier-ignore
+  const storage = await select<Storage>("Media storage", STORAGE_OPTIONS, defaults.storage); // prettier-ignore
   const packageManager = await select<PackageManager>(
     "Package manager",
     PACKAGE_MANAGER_OPTIONS,
@@ -239,25 +223,6 @@ async function askQuestions(defaults: CreateOptions): Promise<CreateOptions> {
     packageManager,
     install,
   };
-}
-
-/**
- * Asks again rather than failing, when the answer cannot work.
- *
- * D1 on Vercel is the one impossible pair, and somebody who picks it has
- * misunderstood what D1 is — so the message says what it is, and the prompt
- * comes back.
- */
-async function selectDatabase(deployment: Deployment): Promise<Database> {
-  for (;;) {
-    const database = await select<Database>(
-      "Database",
-      DATABASE_OPTIONS,
-      deployment === "cloudflare" ? "d1" : "postgres",
-    );
-    if (database !== "d1" || deployment === "cloudflare") return database;
-    p.log.warn(D1_NEEDS_CLOUDFLARE_MESSAGE);
-  }
 }
 
 async function select<T extends string>(

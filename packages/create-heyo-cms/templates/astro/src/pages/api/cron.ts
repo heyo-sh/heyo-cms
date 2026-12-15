@@ -8,8 +8,7 @@ import { cms } from "../../../heyo-cms.config.ts";
  *
  * `cms.jobs.run()` has to be called by something, because the package does
  * not know whether it is running in a process that has timers. On a platform
- * with a cron this is that something; `vercel.json` points at it on Vercel,
- * and `DEPLOYMENT.md` says what calls it elsewhere.
+ * with a cron this is that something; `DEPLOYMENT.md` says what calls it.
  *
  * It authenticates with the platform's own secret rather than with a CMS
  * credential, which is why it is a route of yours and not one of the CMS's.

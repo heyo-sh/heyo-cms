@@ -1,13 +1,13 @@
-export type Template = "next" | "astro" | "react-router";
-export type Deployment = "vercel" | "cloudflare";
+export type Template = "astro" | "react-router";
+export type Deployment = "cloudflare";
 export type Database = "postgres" | "mongodb" | "d1";
-export type Storage = "local" | "s3" | "r2";
+export type Storage = "s3" | "r2";
 export type PackageManager = "bun" | "pnpm" | "npm" | "yarn";
 
-export const templates: readonly Template[] = ["next", "astro", "react-router"];
-export const deployments: readonly Deployment[] = ["vercel", "cloudflare"];
+export const templates: readonly Template[] = ["astro", "react-router"];
+export const deployments: readonly Deployment[] = ["cloudflare"];
 export const databases: readonly Database[] = ["postgres", "mongodb", "d1"];
-export const storages: readonly Storage[] = ["local", "s3", "r2"];
+export const storages: readonly Storage[] = ["s3", "r2"];
 export const packageManagers: readonly PackageManager[] = [
   "bun",
   "pnpm",

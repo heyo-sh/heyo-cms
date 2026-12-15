@@ -22,8 +22,8 @@ const safeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
  * drain costs a query, so only the methods that write ask for one.
  *
  * Here rather than in `cms.handler`: a second parameter on the handler would
- * meet whatever a framework passes there — Next's `{ params }`, Bun's server
- * — and fail its type check.
+ * meet whatever a framework passes there — a route's `{ params }`, Bun's
+ * server — and fail its type check.
  */
 export async function handle(
   cms: HandlerLike,

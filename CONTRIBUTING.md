@@ -28,12 +28,13 @@ The workspace contains:
 - `packages/heyo-cms` — contracts, fields, schema, database adapters, CLI.
 - `packages/heyo-cms-admin` — the bundled admin panel.
 - `packages/create-heyo-cms` — generator, templates and initial migrations.
-- `examples/next` — the comprehensive configuration example.
+- `examples/config` — the comprehensive configuration example.
 - `website` — a heyo-docs site for `docs/`; run `bun run docs:dev`.
 
-`bun run example smoke` generates six ignored framework/platform projects
-under `examples/`, installs local release tarballs, then checks real framework
-dev servers against a database. `bun run example build` separately checks
+`bun run example smoke` checks the configuration example against a real
+Postgres, and generates the two ignored Cloudflare projects under `examples/`,
+installs local release tarballs, then checks real framework dev servers
+against local D1. `bun run example build` separately checks
 production bundles. Both also run in CI; they are separate from `quality`.
 Generated examples are not workspaces and do not change the root lockfile.
 Move them aside before testing template changes so they are regenerated.

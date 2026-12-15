@@ -13,9 +13,9 @@
  * them is free to act on them — and the purge is the only honest
  * implementation available here: there is nothing to purge.
  *
- * Deploying replaces this file. `create-heyo-cms --deployment vercel` writes
- * the Vercel CDN version, `--deployment cloudflare` the Cloudflare one, and
- * neither the views nor the configuration change by a character.
+ * Deploying replaces this file: `create-heyo-cms --deployment cloudflare`
+ * writes the Cloudflare edge-cache version, and neither the views nor the
+ * configuration change by a character.
  */
 
 /** Every list of posts. A write to any post empties them. */
@@ -76,7 +76,7 @@ export async function cachePage(
  * Nothing to do on a single Node process: the page was rendered for the
  * request that asked for it and no copy outlived it. The signature is the
  * contract the deployment layers implement, and keeping it here means a
- * project can move to Vercel or Cloudflare without touching a hook.
+ * project can move to Cloudflare without touching a hook.
  */
 export async function revalidatePosts(tags: readonly string[]): Promise<void> {
   void tags;

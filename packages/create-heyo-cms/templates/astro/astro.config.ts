@@ -21,7 +21,7 @@ for (const file of [".env", ".env.local"]) {
  * Server output, because the CMS answers requests.
  *
  * `platform.astro.ts` is the one file a deployment replaces: Node here,
- * Vercel or Cloudflare when the generator was asked for one of those.
+ * Cloudflare when the generator writes its deployment.
  */
 export default defineConfig({
   adapter: platformAdapter,

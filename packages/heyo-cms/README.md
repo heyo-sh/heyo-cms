@@ -12,7 +12,7 @@ Use Node 24+ or Bun:
 bun create @heyo-sh/heyo-cms
 ```
 
-Choose Next.js, Astro or React Router and Vercel or Cloudflare. The generator
+Choose Astro or React Router on Cloudflare Workers. The generator
 includes `@heyo-sh/heyo-cms-admin`, migrations, a seed, a public page and one
 catch-all route. Follow its printed setup commands.
 

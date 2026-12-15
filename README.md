@@ -12,7 +12,7 @@
   <p style="margin-top: 0.375rem;">
     <a href="https://cms.heyo.sh">Documentation</a>
     ·
-    <a href="https://cms.heyo.sh/quickstart/next">Quickstart</a>
+    <a href="https://cms.heyo.sh/quickstart/react-router">Quickstart</a>
     ·
     <a href="https://cms.heyo.sh/migrating-from-payload">Migrating from Payload</a>
   </p>
@@ -22,14 +22,14 @@
 
 A framework-agnostic, TypeScript-first headless CMS with its own admin panel,
 RBAC, i18n, native AI, and media treated as a first-class citizen. The core is
-a plain `Request → Response` handler — no React, no Next.js, no framework of
-any kind in the engine's dependency tree — and it runs the same on Node, Bun,
-and Cloudflare Workers, backed by Postgres, MongoDB, SQLite, or D1.
+a plain `Request → Response` handler — no React, no framework of any kind in
+the engine's dependency tree — and it runs the same on Node, Bun, and
+Cloudflare Workers, backed by Postgres, MongoDB, SQLite, or D1.
 
 ## Get started
 
-Start the creator and answer its questions about the framework, deployment
-target, database, storage, and package manager. When it finishes, it prints
+Start the creator and answer its questions about the framework, database,
+storage, and package manager. When it finishes, it prints
 the exact migration and seed commands; the panel then asks you to create the
 administrator account.
 
@@ -47,12 +47,12 @@ yarn dlx @heyo-sh/create-heyo-cms
 bun create @heyo-sh/heyo-cms
 ```
 
-The creator works with pnpm, npm, Yarn, and Bun. It generates Next.js, Astro,
-or React Router projects for Vercel and Cloudflare, including the panel,
-migrations, and seeds. Non-interactive:
+The creator works with pnpm, npm, Yarn, and Bun. It generates Astro or React
+Router projects for Cloudflare Workers, including the panel, migrations, and
+seeds. Non-interactive:
 `bun create @heyo-sh/heyo-cms my-cms --template astro --deployment cloudflare --database d1 --storage r2 --no-install`.
 
-For an existing application, follow the framework-specific guides for [Next.js](https://cms.heyo.sh/quickstart/next), [Astro](https://cms.heyo.sh/quickstart/astro), or [React Router](https://cms.heyo.sh/quickstart/react-router).
+For an existing application, follow the framework-specific guides for [Astro](https://cms.heyo.sh/quickstart/astro) or [React Router](https://cms.heyo.sh/quickstart/react-router).
 
 ## Minimum Configuration
 
@@ -87,11 +87,11 @@ One catch-all route mounts everything — CRUD for every collection, globals,
 media, auth, the OpenAPI document, and the admin panel:
 
 ```ts
-// app/api/heyo-cms/[...path]/route.ts
-import { cmsHandler } from "@heyo-sh/heyo-cms/next";
-import { cms } from "@/heyo-cms.config";
+// app/routes/api.heyo-cms.$.ts
+import { cmsHandler } from "@heyo-sh/heyo-cms/react-router";
+import { cms } from "../../heyo-cms.config";
 
-export const { GET, POST, PATCH, PUT, DELETE, HEAD, OPTIONS } = cmsHandler(cms);
+export const { loader, action } = cmsHandler(cms);
 ```
 
 ```bash
