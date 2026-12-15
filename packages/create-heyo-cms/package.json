@@ -1,6 +1,6 @@
 {
   "name": "@heyo-sh/create-heyo-cms",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Create a Heyo CMS project: two frameworks on Cloudflare Workers, three databases.",
   "keywords": [
     "cms",
