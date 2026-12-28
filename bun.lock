@@ -72,7 +72,7 @@
         "@happy-dom/global-registrator": "21.0.4",
         "@heyo-sh/heyo-cms": "workspace:*",
         "@heyo-sh/heyo-ui": "0.6.0",
-        "@tabler/icons-react": "3.57.0",
+        "@tabler/icons-react": "3.62.0",
         "@tiptap/core": "3.35.3",
         "@tiptap/extension-emoji": "3.35.3",
         "@tiptap/extension-image": "3.35.3",
@@ -101,7 +101,7 @@
         "@astrojs/react": "7.1.10",
         "@fontsource-variable/figtree": "5.3.1",
         "@heyo-sh/heyo-docs": "4.0.2",
-        "@tabler/icons-react": "3.57.0",
+        "@tabler/icons-react": "3.62.0",
         "astro": "7.5.3",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -644,9 +644,9 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@tabler/icons": ["@tabler/icons@3.57.0", "", {}, "sha512-hopwQR9//iYIT/f6eyoDuXRkE2T9HuaX7EnAWytzEXlzCDll4OC676pPLiUsnNwg0WuLO1YHPvkUlDZ3wwE3Ow=="],
+    "@tabler/icons": ["@tabler/icons@3.62.0", "", {}, "sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg=="],
 
-    "@tabler/icons-react": ["@tabler/icons-react@3.57.0", "", { "dependencies": { "@tabler/icons": "3.57.0" }, "peerDependencies": { "react": ">= 16" } }, "sha512-0qd1e536Ds01WW8ZzsCQKKVuDja0IRleJ7F5kCwu5sNOOBL/943K7hykKfJaYe6d5k1kwpRaZD3/0S1nAQuQPw=="],
+    "@tabler/icons-react": ["@tabler/icons-react@3.62.0", "", { "dependencies": { "@tabler/icons": "3.62.0" }, "peerDependencies": { "react": ">= 16" } }, "sha512-dUnf3UBlla14pFLC6m+Z7ar3ybIRV0bS3XQVmtTORXX63vR5LF2Dy4146ONomirARg+A9ejUUwotosfs/kCczg=="],
 
     "@tailwindcss/node": ["@tailwindcss/node@4.3.5", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "enhanced-resolve": "^5.24.5", "jiti": "^2.7.0", "lightningcss": "1.33.0", "magic-string": "^1.1.0", "source-map-js": "^1.2.1", "tailwindcss": "4.3.5" } }, "sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g=="],
 
